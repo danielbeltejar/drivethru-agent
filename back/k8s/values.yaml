@@ -16,3 +16,10 @@ resources:
     memory: "32Mi"
   limits:
     memory: "128Mi"
+volumeMounts:
+- name: tmp
+  mountPath: /tmp
+volumes:
+- name: tmp
+  emptyDir:
+    medium: Memory
