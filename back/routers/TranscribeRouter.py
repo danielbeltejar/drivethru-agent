@@ -8,6 +8,7 @@ usando faster-whisper con el modelo small en español.
 import os
 import tempfile
 import logging
+from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
@@ -16,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 _model = None
 MODEL_SIZE = os.getenv("WHISPER_MODEL", "small")
+MAX_AUDIO_BYTES = int(os.getenv("MAX_AUDIO_BYTES", str(10 * 1024 * 1024)))
 
 
 def _get_model():
@@ -36,7 +38,9 @@ async def transcribe_audio(audio: UploadFile = File(...)):
 
     suffix = ".wav"
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-        content = await audio.read()
+        content = await audio.read(MAX_AUDIO_BYTES + 1)
+        if len(content) > MAX_AUDIO_BYTES:
+            raise HTTPException(status_code=413, detail="El archivo de audio es demasiado grande")
         tmp.write(content)
         tmp_path = tmp.name
 
